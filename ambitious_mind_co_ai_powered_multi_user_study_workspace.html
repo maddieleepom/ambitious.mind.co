@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ambitious.mind.co — free ai study workspace</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            sand: '#F2EFE9',
+            paper: '#FFFFFF',
+            ink: '#2C2A29',
+            muted: '#7A7571',
+            sage: {
+              50: '#F3F6F4',
+              100: '#E2EAE6',
+              200: '#C5D5CD',
+              500: '#8DA399',
+              600: '#71897E',
+              700: '#586D63',
+            },
+            blush: {
+              50: '#FCF6F4',
+              100: '#F7E7E2',
+              200: '#EED0C6',
+              500: '#D48C78',
+              600: '#BC715C',
+            },
+            lavender: {
+              50: '#F6F5FA',
+              100: '#EAE7F4',
+              500: '#9B8EC4',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(44, 42, 41, 0.05)',
+            'card': '0 2px 10px rgba(44, 42, 41, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2C2A29;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DED9D0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C4BEB3;
+    }
+
+    /* Range Slider Styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #71897E;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: #E2EAE6;
+      border-radius: 9999px;
+    }
+
+    /* Note Editor Formatting */
+    .note-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #A8A29E;
+      pointer-events: none;
+    }
+    .note-editor h1 {
+      font-family: 'Lora', serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #2C2A29;
+    }
+    .note-editor h2 {
+      font-family: 'Lora', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 1rem;
+      margin-bottom: 0.35rem;
+      color: #2C2A29;
+    }
+    .note-editor ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin: 0.5rem 0;
+    }
+    .note-callout {
+      background-color: #F3F6F4;
+      border-left: 3px solid #8DA399;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin: 0.75rem 0;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col md:flex-row selection:bg-sage-200 selection:text-ink">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-ink text-cream px-4 py-3 rounded-2xl shadow-soft flex items-center gap-2.5 text-sm font-medium">
+      <i data-lucide="sparkles" class="w-4 h-4 text-sage-200"></i>
+      <span id="toast-message">saved to workspace</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MULTI-USER AUTHENTICATION PORTAL (ambitious.mind.co)      -->
+  <!-- ========================================================= -->
+  <div id="auth-portal" class="fixed inset-0 z-50 bg-cream flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-md w-full bg-paper rounded-3xl p-6 sm:p-8 shadow-soft border border-sand space-y-6 my-auto">
+      <!-- Brand Header -->
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-sage-600 text-white mx-auto flex items-center justify-center shadow-xs">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight lowercase">ambitious.mind.co</h1>
+        <p class="text-xs text-muted">ai study studio, notes, flashcards & cozy focus rooms — free for every student.</p>
+      </div>
+
+      <!-- Sign In / Sign Up Tabs -->
+      <div class="grid grid-cols-2 bg-cream p-1 rounded-2xl border border-sand">
+        <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-semibold bg-paper text-ink shadow-card transition">sign in</button>
+        <button id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 rounded-xl text-xs font-medium text-muted hover:text-ink transition">create account</button>
+      </div>
+
+      <!-- Auth Form -->
+      <form onsubmit="handleEmailAuth(event)" class="space-y-3.5">
+        <div id="auth-name-group" class="hidden">
+          <label class="block text-xs font-medium text-muted mb-1">your name</label>
+          <input id="auth-name-input" type="text" placeholder="e.g., maya lin" class="w-full bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sage-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1">email address</label>
+          <input id="auth-email-input" type="email" required placeholder="student@university.edu" class="w-full bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sage-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1">password</label>
+          <input id="auth-password-input" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sage-500" />
+        </div>
+
+        <p id="auth-error-msg" class="text-xs text-blush-600 hidden"></p>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition shadow-xs">
+          sign in to ambitious.mind.co
+        </button>
+      </form>
+
+      <div class="relative flex items-center justify-center">
+        <div class="border-t border-sand w-full"></div>
+        <span class="bg-paper px-3 text-[11px] text-muted uppercase tracking-wider">or</span>
+        <div class="border-t border-sand w-full"></div>
+      </div>
+
+      <!-- Instant Guest / Demo Access -->
+      <button onclick="enterGuestWorkspace()" class="w-full py-2.5 rounded-xl bg-sand hover:bg-[#E7E2D8] text-ink text-xs font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="arrow-right-circle" class="w-4 h-4 text-sage-700"></i>
+        <span>continue as guest (instant preview)</span>
+      </button>
+
+      <!-- Previously Signed-In Local Accounts Switcher -->
+      <div id="saved-profiles-box" class="hidden pt-2 border-t border-sand space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">switch quick profile on this device</p>
+        <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Top Header -->
+  <header class="md:hidden bg-paper border-b border-sand px-4 py-3 flex items-center justify-between z-30">
+    <div class="flex items-center gap-2.5">
+      <button onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-sand text-ink">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <span class="font-serif font-semibold text-base tracking-tight lowercase" id="mobile-brand-title">ambitious.mind.co</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="switchTab('ai')" class="px-2.5 py-1.5 rounded-full bg-blush-100 text-blush-600 text-xs font-semibold flex items-center gap-1">
+        <i data-lucide="sparkles" class="w-3 h-3"></i>
+        <span>ai</span>
+      </button>
+      <button onclick="switchTab('focus')" class="px-2.5 py-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold flex items-center gap-1">
+        <i data-lucide="timer" class="w-3 h-3"></i>
+        <span id="mobile-mini-timer">25:00</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar Backdrop (Mobile) -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-ink/20 backdrop-blur-xs z-30 hidden md:hidden"></div>
+
+  <!-- Left Collapsible Notion-Style Sidebar -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 bg-sand/70 backdrop-blur-md border-r border-[#E6E1D8] flex flex-col justify-between transition-transform duration-300 -translate-x-full md:translate-x-0 w-64 shrink-0">
+    <div class="p-4 flex flex-col gap-5 overflow-y-auto">
+      <!-- Editable Workspace Header -->
+      <div class="flex items-center justify-between gap-2 px-1 pt-1">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-sage-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <input
+            id="workspace-title-input"
+            type="text"
+            value="ambitious.mind.co"
+            onchange="updateWorkspaceTitle(this.value)"
+            class="font-serif font-semibold text-sm bg-transparent border-b border-transparent hover:border-sage-200 focus:border-sage-500 focus:outline-none truncate w-full text-ink lowercase"
+            title="Click to rename your workspace"
+          />
+        </div>
+        <button onclick="toggleSidebar()" class="md:hidden p-1.5 rounded-lg hover:bg-sand text-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav class="flex flex-col gap-1">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted mb-1">workspace</p>
+
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn active flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-paper text-ink shadow-card">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-sage-600"></i>
+          <span>home overview</span>
+        </button>
+
+        <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-ink hover:bg-paper/60 transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4 text-blush-500"></i>
+          <span>ai study studio</span>
+          <span class="ml-auto text-[10px] font-semibold bg-blush-100 text-blush-600 px-2 py-0.5 rounded-full">live ai</span>
+        </button>
+
+        <button onclick="switchTab('notes')" data-nav="notes" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-ink hover:bg-paper/60 transition-all">
+          <i data-lucide="file-text" class="w-4 h-4 text-sage-600"></i>
+          <span>notion notes</span>
+          <span id="nav-notes-count" class="ml-auto text-xs bg-sand px-2 py-0.5 rounded-full text-muted">2</span>
+        </button>
+
+        <button onclick="switchTab('recall')" data-nav="recall" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-ink hover:bg-paper/60 transition-all">
+          <i data-lucide="layers" class="w-4 h-4 text-blush-500"></i>
+          <span>flashcards & quiz</span>
+        </button>
+
+        <button onclick="switchTab('planner')" data-nav="planner" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-ink hover:bg-paper/60 transition-all">
+          <i data-lucide="calendar-heart" class="w-4 h-4 text-lavender-500"></i>
+          <span>exam rescue plan</span>
+        </button>
+
+        <button onclick="switchTab('focus')" data-nav="focus" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted hover:text-ink hover:bg-paper/60 transition-all">
+          <i data-lucide="headphones" class="w-4 h-4 text-sage-600"></i>
+          <span>focustown room</span>
+          <span id="sidebar-timer-badge" class="ml-auto text-xs font-mono bg-sage-100 text-sage-700 px-2 py-0.5 rounded-full">25:00</span>
+        </button>
+      </nav>
+
+      <!-- Quick Subject Notebooks Shortcut -->
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center justify-between px-3 mb-1">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">notebooks</p>
+          <button onclick="createNewNote()" class="text-muted hover:text-ink p-0.5 rounded" title="New Note Page">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="sidebar-notebooks-list" class="flex flex-col gap-0.5 max-h-36 overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Multi-User Profile & Switcher Card -->
+    <div class="p-4 border-t border-[#E6E1D8] flex flex-col gap-2.5">
+      <div class="bg-paper rounded-2xl p-3 shadow-card border border-sand space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <div id="user-avatar-initials" class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 font-semibold text-xs flex items-center justify-center shrink-0 uppercase">
+            AM
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="text-xs font-semibold text-ink truncate lowercase">guest scholar</p>
+            <p id="sidebar-user-email" class="text-[11px] text-muted truncate lowercase">guest@ambitious.mind.co</p>
+          </div>
+        </div>
+        <button onclick="signOutUser()" class="w-full py-1.5 rounded-xl bg-cream hover:bg-sand border border-sand text-[11px] font-medium text-muted hover:text-ink transition flex items-center justify-center gap-1.5">
+          <i data-lucide="log-out" class="w-3 h-3"></i>
+          <span>switch account / sign out</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <main class="flex-1 h-full overflow-y-auto bg-cream">
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 pb-20">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: DASHBOARD / HOME OVERVIEW                          -->
+      <!-- ========================================================= -->
+      <section id="tab-dashboard" class="tab-view space-y-6">
+        <!-- Greeting Banner -->
+        <div class="bg-paper rounded-3xl p-6 sm:p-8 shadow-soft border border-sand flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-50 text-sage-700 text-xs font-medium mb-1 lowercase">
+              <span class="w-2 h-2 rounded-full bg-sage-500 animate-pulse"></span>
+              <span id="live-date-display">thursday, dec 10</span>
+              <span>•</span>
+              <span class="font-semibold">ambitious.mind.co</span>
+            </div>
+            <h1 id="greeting-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-ink lowercase">welcome back to ambitious.mind.co.</h1>
+            <p class="text-sm text-muted max-w-xl">your all-in-one ai study studio, notion notebooks, flashcard decks, and cozy focus room—free for every student.</p>
+          </div>
+          <div class="flex flex-col sm:items-end gap-2 shrink-0">
+            <div id="live-clock" class="font-serif text-3xl sm:text-4xl font-semibold text-ink tracking-tight">02:56 PM</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="switchTab('ai')" class="px-4 py-2 rounded-xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-semibold transition shadow-xs flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> open ai tutor
+              </button>
+              <button onclick="switchTab('focus')" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-medium transition shadow-xs flex items-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> focus session
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Column Bento Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Left Column: Today's Priority Checklist -->
+          <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                    <i data-lucide="check-square" class="w-4 h-4"></i>
+                  </div>
+                  <h2 class="font-serif font-semibold text-lg lowercase">today's priorities</h2>
+                </div>
+                <span id="todo-progress-pill" class="text-xs font-medium px-2.5 py-1 rounded-full bg-sand text-muted">0/0</span>
+              </div>
+
+              <form onsubmit="addTodo(event)" class="flex gap-2 mb-4">
+                <input
+                  id="new-todo-input"
+                  type="text"
+                  placeholder="add a study task..."
+                  class="flex-1 bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-sage-500"
+                />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium transition">
+                  add
+                </button>
+              </form>
+
+              <ul id="dashboard-todo-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </ul>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-sand flex items-center justify-between text-xs text-muted">
+              <span>saved to your account</span>
+              <button onclick="clearCompletedTodos()" class="hover:text-blush-600 transition">clear completed</button>
+            </div>
+          </div>
+
+          <!-- Middle Column: Upcoming Exam Countdowns -->
+          <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl bg-lavender-100 text-lavender-500 flex items-center justify-center">
+                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                  </div>
+                  <h2 class="font-serif font-semibold text-lg lowercase">exam countdowns</h2>
+                </div>
+                <button onclick="switchTab('planner')" class="text-xs font-medium text-sage-700 hover:underline">rescue plan →</button>
+              </div>
+
+              <div id="dashboard-exams-list" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <button onclick="switchTab('planner')" class="mt-4 w-full py-2.5 rounded-xl bg-lavender-50 hover:bg-lavender-100 text-ink text-xs font-medium transition flex items-center justify-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> add exam or generate rescue plan
+            </button>
+          </div>
+
+          <!-- Right Column: Quick Focus & AI Study Studio Launch -->
+          <div class="space-y-6">
+            <!-- Mini Focus Widget -->
+            <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl bg-blush-100 text-blush-600 flex items-center justify-center">
+                    <i data-lucide="coffee" class="w-4 h-4"></i>
+                  </div>
+                  <h2 class="font-serif font-semibold text-lg lowercase">quick focus</h2>
+                </div>
+                <span id="dash-timer-mode" class="text-xs px-2.5 py-0.5 rounded-full bg-blush-50 text-blush-600 font-medium lowercase">pomodoro</span>
+              </div>
+
+              <div class="flex items-center justify-between bg-cream rounded-2xl p-4 border border-sand">
+                <div>
+                  <div id="dash-timer-display" class="font-mono text-3xl font-bold text-ink">25:00</div>
+                  <p class="text-xs text-muted mt-0.5" id="dash-timer-sub">ready when you are</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleTimer()" id="dash-timer-btn" class="w-11 h-11 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white flex items-center justify-center shadow-xs transition">
+                    <i data-lucide="play" class="w-5 h-5"></i>
+                  </button>
+                  <button onclick="switchTab('focus')" class="w-11 h-11 rounded-2xl bg-paper hover:bg-sand border border-sand text-ink flex items-center justify-center transition" title="Open Ambient Sound Mixer">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Study Studio Card -->
+            <div class="bg-sage-600 text-white rounded-3xl p-6 shadow-soft relative overflow-hidden">
+              <div class="relative z-10 space-y-3">
+                <span class="inline-block text-[11px] uppercase tracking-wider font-semibold bg-white/15 px-2.5 py-1 rounded-full">gemini ai study studio</span>
+                <h3 class="font-serif text-xl font-semibold lowercase">turn messy lectures into flashcards & quizzes.</h3>
+                <p class="text-xs text-sage-100 leading-relaxed">paste any textbook chapter or ask our embedded ai tutor to explain hard concepts step-by-step.</p>
+                <button onclick="switchTab('ai')" class="px-4 py-2 rounded-xl bg-white text-sage-700 hover:bg-cream text-xs font-semibold transition inline-flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> launch ai study studio
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: EMBEDDED AI STUDY STUDIO & TUTOR (GEMINI API)      -->
+      <!-- ========================================================= -->
+      <section id="tab-ai" class="tab-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blush-600 bg-blush-50 px-2.5 py-0.5 rounded-full mb-1">
+              <i data-lucide="sparkles" class="w-3 h-3"></i> powered by gemini ai
+            </div>
+            <h1 class="font-serif text-2xl font-semibold text-ink lowercase">ai study studio & tutor</h1>
+            <p class="text-xs text-muted">paste lecture notes to auto-generate flashcards & summaries, or ask any study question.</p>
+          </div>
+          <button onclick="importCurrentNoteToAI()" class="px-3.5 py-2 rounded-xl bg-paper hover:bg-sand border border-[#E6E1D8] text-ink text-xs font-medium transition flex items-center gap-1.5 shadow-card self-start sm:self-auto">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-sage-600"></i> load active notion note
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <!-- Left: AI Note-to-Deck & Summary Generator -->
+          <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-blush-100 text-blush-600 flex items-center justify-center">
+                  <i data-lucide="wand-2" class="w-4 h-4"></i>
+                </div>
+                <h2 class="font-serif font-semibold text-lg lowercase">ai notes converter</h2>
+              </div>
+              <span class="text-[11px] text-muted">turbo.ai / studley mode</span>
+            </div>
+
+            <textarea
+              id="ai-source-notes"
+              rows="8"
+              placeholder="paste messy lecture paragraphs, textbook excerpts, or bullet points here...&#10;&#10;example: Photosynthesis occurs in the chloroplasts of plant cells. During the light-dependent reactions, chlorophyll absorbs sunlight to produce ATP and NADPH..."
+              class="w-full bg-cream border border-[#E6E1D8] rounded-2xl p-4 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-sage-500"
+            ></textarea>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                onclick="runAiFlashcardGenerator()"
+                id="ai-gen-cards-btn"
+                class="py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition shadow-xs flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>ai generate flashcards</span>
+              </button>
+
+              <button
+                onclick="runAiSummaryGenerator()"
+                id="ai-gen-summary-btn"
+                class="py-2.5 px-4 rounded-xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-semibold transition shadow-xs flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="align-left" class="w-4 h-4"></i>
+                <span>ai cheat-sheet summary</span>
+              </button>
+            </div>
+
+            <!-- AI Output Box -->
+            <div id="ai-studio-output-box" class="hidden bg-cream rounded-2xl p-4 border border-sand space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="ai-output-badge" class="text-[11px] font-semibold uppercase tracking-wider text-sage-700">ai result</span>
+                <button onclick="saveAiSummaryToNotes()" id="ai-save-note-btn" class="hidden text-xs font-semibold text-sage-700 hover:underline flex items-center gap-1">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> save to notion notes
+                </button>
+              </div>
+              <div id="ai-studio-output-content" class="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line"></div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive AI Study Tutor Chat -->
+          <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand flex flex-col h-[520px]">
+            <div class="flex items-center justify-between pb-3 border-b border-sand">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                  <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h2 class="font-serif font-semibold text-base lowercase">ambitious.mind ai tutor</h2>
+                  <p class="text-[11px] text-muted">ask anything, request practice questions, or simplify topics</p>
+                </div>
+              </div>
+              <button onclick="clearAiChat()" class="text-xs text-muted hover:text-ink">clear</button>
+            </div>
+
+            <!-- Chat History -->
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto py-4 space-y-3 pr-1">
+              <div class="bg-sage-50 border border-sage-100 rounded-2xl p-3.5 text-xs sm:text-sm text-ink leading-relaxed">
+                hi! i'm your <strong>ambitious.mind.co</strong> study tutor. paste a tricky concept, ask me to quiz you, or ask me to explain a topic like you're five. what are we studying today?
+              </div>
+            </div>
+
+            <!-- Quick Prompt Chips -->
+            <div class="flex gap-1.5 overflow-x-auto pb-2">
+              <button onclick="sendQuickAiPrompt('Quiz me with 3 practice questions on my current notes!')" class="shrink-0 text-[11px] bg-cream hover:bg-sand border border-sand px-2.5 py-1 rounded-full text-muted hover:text-ink transition">
+                ✨ quiz me on my notes
+              </button>
+              <button onclick="sendQuickAiPrompt('Explain the main idea in simple terms with an analogy.')" class="shrink-0 text-[11px] bg-cream hover:bg-sand border border-sand px-2.5 py-1 rounded-full text-muted hover:text-ink transition">
+                💡 explain simply
+              </button>
+              <button onclick="sendQuickAiPrompt('Give me a 3-step active recall study plan for tonight.')" class="shrink-0 text-[11px] bg-cream hover:bg-sand border border-sand px-2.5 py-1 rounded-full text-muted hover:text-ink transition">
+                📅 tonight's study plan
+              </button>
+            </div>
+
+            <!-- Chat Input -->
+            <form onsubmit="handleAiChatSubmit(event)" class="flex gap-2 pt-2 border-t border-sand">
+              <input
+                id="ai-chat-input"
+                type="text"
+                required
+                placeholder="ask a study question..."
+                class="flex-1 bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-sage-500"
+              />
+              <button type="submit" id="ai-chat-send-btn" class="px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: NOTION-STYLE NOTES & SUBJECT PAGES                 -->
+      <!-- ========================================================= -->
+      <section id="tab-notes" class="tab-view hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl font-semibold text-ink lowercase">subject notebooks</h1>
+            <p class="text-xs text-muted">write structured study notes, then convert them into flashcards automatically or with ai.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="createNewNote()" class="px-3.5 py-2 rounded-xl bg-paper hover:bg-sand border border-[#E6E1D8] text-ink text-xs font-medium transition flex items-center gap-1.5 shadow-card">
+              <i data-lucide="file-plus" class="w-4 h-4 text-sage-600"></i> new page
+            </button>
+            <button onclick="convertCurrentNoteWithAI()" id="note-ai-cards-btn" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-card">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> ai generate deck
+            </button>
+            <button onclick="convertCurrentNoteToFlashcards()" class="px-3.5 py-2 rounded-xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-card">
+              <i data-lucide="layers" class="w-4 h-4"></i> quick parse
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+          <!-- Page List Column -->
+          <div class="bg-paper rounded-3xl p-4 shadow-soft border border-sand space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted px-2">your pages</p>
+            <div id="notes-page-list" class="space-y-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Active Notion Editor Column -->
+          <div class="lg:col-span-3 bg-paper rounded-3xl shadow-soft border border-sand overflow-hidden flex flex-col min-h-[540px]">
+            <!-- Formatting Toolbar -->
+            <div class="bg-cream/80 border-b border-sand px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 flex-wrap">
+                <button onclick="formatDoc('formatBlock', 'H1')" class="px-2.5 py-1.5 rounded-lg hover:bg-sand text-xs font-serif font-bold text-ink" title="Heading 1">H1</button>
+                <button onclick="formatDoc('formatBlock', 'H2')" class="px-2.5 py-1.5 rounded-lg hover:bg-sand text-xs font-serif font-semibold text-ink" title="Heading 2">H2</button>
+                <button onclick="formatDoc('bold')" class="p-1.5 rounded-lg hover:bg-sand text-ink" title="Bold">
+                  <i data-lucide="bold" class="w-4 h-4"></i>
+                </button>
+                <button onclick="formatDoc('italic')" class="p-1.5 rounded-lg hover:bg-sand text-ink" title="Italic">
+                  <i data-lucide="italic" class="w-4 h-4"></i>
+                </button>
+                <button onclick="formatDoc('insertUnorderedList')" class="p-1.5 rounded-lg hover:bg-sand text-ink" title="Bullet List">
+                  <i data-lucide="list" class="w-4 h-4"></i>
+                </button>
+                <button onclick="insertCalloutBlock()" class="px-2.5 py-1.5 rounded-lg hover:bg-sand text-xs font-medium text-sage-700 flex items-center gap-1" title="Insert Callout Box">
+                  <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> callout
+                </button>
+                <button onclick="insertDefinitionTemplate()" class="px-2.5 py-1.5 rounded-lg hover:bg-sand text-xs font-medium text-blush-600 flex items-center gap-1" title="Insert Term - Definition pair">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> term - def
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 text-xs text-muted">
+                <span id="note-word-count">0 words</span>
+                <button onclick="deleteCurrentNote()" class="p-1.5 rounded-lg hover:bg-blush-50 text-muted hover:text-blush-600 transition" title="Delete Page">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Page Title & Subject Tag -->
+            <div class="px-6 sm:px-10 pt-8 pb-2">
+              <div class="flex items-center gap-2 mb-2">
+                <input
+                  id="note-subject-input"
+                  type="text"
+                  placeholder="subject tag (e.g. biology 101)"
+                  oninput="saveCurrentNote()"
+                  class="text-xs font-semibold uppercase tracking-wider text-sage-700 bg-sage-50 px-3 py-1 rounded-full focus:outline-none focus:ring-1 focus:ring-sage-500 w-48"
+                />
+              </div>
+              <input
+                id="note-title-input"
+                type="text"
+                placeholder="untitled study page..."
+                oninput="saveCurrentNote()"
+                class="w-full font-serif text-2xl sm:text-3xl font-semibold text-ink bg-transparent focus:outline-none"
+              />
+            </div>
+
+            <!-- Rich Content Editable Canvas -->
+            <div
+              id="note-content-editor"
+              contenteditable="true"
+              oninput="saveCurrentNote()"
+              data-placeholder="start typing your notes here... click 'ai generate deck' above anytime to turn your notes into flashcards!"
+              class="note-editor flex-1 px-6 sm:px-10 py-4 text-sm sm:text-base leading-relaxed text-ink focus:outline-none overflow-y-auto"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: ACTIVE RECALL STUDIO (FLASHCARDS & QUIZ)           -->
+      <!-- ========================================================= -->
+      <section id="tab-recall" class="tab-view hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-serif text-2xl font-semibold text-ink lowercase">active recall studio</h1>
+            <p class="text-xs text-muted">flip cards, track mastery, or test yourself with an auto-generated multiple choice quiz.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="deck-selector" onchange="selectDeck(this.value)" class="bg-paper border border-[#E6E1D8] rounded-xl px-3.5 py-2 text-xs font-medium text-ink focus:outline-none focus:border-sage-500 shadow-card">
+              <!-- Populated dynamically -->
+            </select>
+
+            <button onclick="openPasteModal()" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-card">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> paste notes → deck
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Pills -->
+        <div class="flex items-center justify-between bg-paper p-2 rounded-2xl border border-sand shadow-card">
+          <div class="flex items-center gap-1.5">
+            <button onclick="setRecallMode('cards')" id="mode-cards-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-100 text-sage-700 transition flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i> flashcards
+            </button>
+            <button onclick="setRecallMode('quiz')" id="mode-quiz-btn" class="px-4 py-2 rounded-xl text-xs font-medium text-muted hover:text-ink transition flex items-center gap-1.5">
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> quick quiz mode
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 pr-2 text-xs text-muted">
+            <span>mastered: <strong id="deck-mastered-count" class="text-sage-700">0</strong>/<span id="deck-total-count">0</span></span>
+            <button onclick="shuffleCurrentDeck()" class="p-1.5 rounded-lg hover:bg-sand text-ink" title="Shuffle Deck">
+              <i data-lucide="shuffle" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- FLASHCARD VIEW -->
+        <div id="recall-cards-view" class="space-y-6">
+          <div class="max-w-2xl mx-auto">
+            <div onclick="flipCard()" class="perspective-1000 cursor-pointer select-none h-72 sm:h-80 w-full">
+              <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+                <!-- Front -->
+                <div class="absolute inset-0 backface-hidden bg-paper rounded-3xl p-8 shadow-soft border border-sand flex flex-col items-center justify-center text-center">
+                  <span id="card-status-badge" class="absolute top-5 right-5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-sand text-muted">learning</span>
+                  <span class="text-[11px] uppercase tracking-widest text-muted font-semibold mb-3">term / prompt</span>
+                  <h3 id="flashcard-front-text" class="font-serif text-xl sm:text-2xl font-semibold text-ink leading-snug">Mitochondria</h3>
+                  <p class="text-xs text-muted mt-6 flex items-center gap-1">
+                    <i data-lucide="rotate-cw" class="w-3 h-3"></i> click card or press space to flip
+                  </p>
+                </div>
+
+                <!-- Back -->
+                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-sage-50 rounded-3xl p-8 shadow-soft border border-sage-200 flex flex-col items-center justify-center text-center">
+                  <span class="text-[11px] uppercase tracking-widest text-sage-700 font-semibold mb-3">answer / definition</span>
+                  <p id="flashcard-back-text" class="text-base sm:text-lg font-medium text-ink leading-relaxed">The powerhouse of the cell; generates most of the chemical energy (ATP).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controls & Mastery Buttons -->
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-2">
+                <button onclick="prevCard()" class="p-3 rounded-2xl bg-paper hover:bg-sand border border-sand text-ink transition shadow-card" title="Previous Card">
+                  <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <span id="card-counter" class="text-xs font-semibold text-muted px-3">card 1 of 4</span>
+                <button onclick="nextCard()" class="p-3 rounded-2xl bg-paper hover:bg-sand border border-sand text-ink transition shadow-card" title="Next Card">
+                  <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                <button onclick="markCardStatus(false)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-blush-100 hover:bg-blush-200 text-blush-600 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="refresh-ccw" class="w-3.5 h-3.5"></i> needs review
+                </button>
+                <button onclick="markCardStatus(true)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i> mastered
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Single Card Inline -->
+          <div class="max-w-2xl mx-auto bg-paper rounded-2xl p-4 border border-sand shadow-card">
+            <form onsubmit="addSingleCard(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="quick-card-term" type="text" placeholder="new term..." required class="flex-1 bg-cream border border-[#E6E1D8] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-sage-500" />
+              <input id="quick-card-def" type="text" placeholder="definition..." required class="flex-1 bg-cream border border-[#E6E1D8] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-sage-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-ink text-cream hover:bg-ink/90 text-xs font-medium transition">+ add card</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- QUIZ MODE VIEW -->
+        <div id="recall-quiz-view" class="hidden max-w-2xl mx-auto">
+          <div id="quiz-container" class="bg-paper rounded-3xl p-6 sm:p-8 shadow-soft border border-sand space-y-6">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: EXAM & RESCUE PLANNER                              -->
+      <!-- ========================================================= -->
+      <section id="tab-planner" class="tab-view hidden space-y-6">
+        <div>
+          <h1 class="font-serif text-2xl font-semibold text-ink lowercase">exam & rescue planner</h1>
+          <p class="text-xs text-muted">behind on studying? enter your exam date and remaining chapters to generate a balanced daily rescue schedule.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Left: Smart Rescue Plan Generator Form -->
+          <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand space-y-4">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-lavender-100 text-lavender-500 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <h2 class="font-serif font-semibold text-lg lowercase">rescue plan generator</h2>
+            </div>
+
+            <form onsubmit="generateRescuePlan(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-medium text-muted mb-1">course / exam name</label>
+                <input id="exam-name-input" type="text" required placeholder="e.g., organic chemistry midterm" class="w-full bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-sage-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-muted mb-1">exam date</label>
+                <input id="exam-date-input" type="date" required class="w-full bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-sage-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-muted mb-1">chapters or topics left (one per line or comma-separated)</label>
+                <textarea id="exam-topics-input" rows="4" required placeholder="ch 1: atomic structure&#10;ch 2: chemical bonding&#10;ch 3: stereochemistry&#10;practice past paper 1" class="w-full bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2 text-xs leading-relaxed focus:outline-none focus:border-sage-500"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition shadow-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i> generate daily study plan
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Active Exam Rescue Schedules -->
+          <div class="lg:col-span-2 space-y-4" id="planner-exams-container">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 6: FOCUSTOWN COZY FOCUS ROOM                          -->
+      <!-- ========================================================= -->
+      <section id="tab-focus" class="tab-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="font-serif text-2xl font-semibold text-ink lowercase">focustown cozy room</h1>
+            <p class="text-xs text-muted">customizable pomodoro timer with built-in web audio ambient soundscapes.</p>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-paper border border-sand text-xs text-muted shadow-card">
+            <span class="w-2 h-2 rounded-full bg-sage-500 animate-ping"></span>
+            <span><strong class="text-ink" id="live-students-count">142</strong> students studying on ambitious.mind.co</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left / Center: Circular Pomodoro Timer -->
+          <div class="lg:col-span-2 bg-paper rounded-3xl p-6 sm:p-8 shadow-soft border border-sand flex flex-col items-center justify-between text-center space-y-6">
+            <!-- Preset Mode Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2 bg-cream p-1.5 rounded-2xl border border-sand">
+              <button onclick="setTimerPreset(25, 'focus session')" class="preset-btn px-4 py-1.5 rounded-xl text-xs font-semibold bg-paper text-ink shadow-card">focus (25m)</button>
+              <button onclick="setTimerPreset(50, 'deep work')" class="preset-btn px-4 py-1.5 rounded-xl text-xs font-medium text-muted hover:text-ink">deep work (50m)</button>
+              <button onclick="setTimerPreset(5, 'short break')" class="preset-btn px-4 py-1.5 rounded-xl text-xs font-medium text-muted hover:text-ink">short break (5m)</button>
+              <button onclick="setTimerPreset(15, 'long break')" class="preset-btn px-4 py-1.5 rounded-xl text-xs font-medium text-muted hover:text-ink">long break (15m)</button>
+            </div>
+
+            <!-- SVG Progress Ring -->
+            <div class="relative w-60 h-60 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" stroke="#F2EFE9" stroke-width="7" fill="none" />
+                <circle id="timer-progress-ring" cx="60" cy="60" r="52" stroke="#71897E" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="326.72" stroke-dashoffset="0" class="transition-all duration-500" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="focus-mode-label" class="text-xs font-semibold uppercase tracking-wider text-sage-700 mb-1">focus session</span>
+                <div id="focus-timer-display" class="font-mono text-4xl sm:text-5xl font-bold text-ink tracking-tight">25:00</div>
+                <span id="focus-status-text" class="text-xs text-muted mt-1">paused</span>
+              </div>
+            </div>
+
+            <!-- Current Focus Goal Input -->
+            <div class="w-full max-w-md">
+              <input
+                id="focus-goal-input"
+                type="text"
+                placeholder="what are you focusing on this session?"
+                class="w-full text-center bg-cream border border-[#E6E1D8] rounded-xl px-4 py-2 text-xs font-medium text-ink focus:outline-none focus:border-sage-500"
+              />
+            </div>
+
+            <!-- Main Timer Controls -->
+            <div class="flex items-center gap-3">
+              <button onclick="toggleTimer()" id="focus-main-btn" class="px-8 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold transition shadow-soft flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i> start timer
+              </button>
+              <button onclick="resetTimer()" class="p-3 rounded-2xl bg-sand hover:bg-[#E6E1D8] text-ink transition" title="Reset Timer">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Web Audio Ambient Sound Mixer & Cozy Room -->
+          <div class="space-y-6">
+            <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                  </div>
+                  <h2 class="font-serif font-semibold text-lg lowercase">ambient mixer</h2>
+                </div>
+                <button onclick="stopAllSounds()" class="text-xs text-muted hover:text-blush-600 transition">mute all</button>
+              </div>
+              <p class="text-xs text-muted">generated live in your browser—no audio files or data needed.</p>
+
+              <div class="space-y-4 pt-1">
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-xs font-medium">
+                    <span class="flex items-center gap-1.5"><i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-sage-600"></i> soft rain</span>
+                    <span id="vol-rain-label" class="text-muted">0%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="0" oninput="setAmbientVolume('rain', this.value)" id="slider-rain" class="w-full" />
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-xs font-medium">
+                    <span class="flex items-center gap-1.5"><i data-lucide="waves" class="w-3.5 h-3.5 text-blush-500"></i> deep brown noise</span>
+                    <span id="vol-brown-label" class="text-muted">0%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="0" oninput="setAmbientVolume('brown', this.value)" id="slider-brown" class="w-full" />
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-xs font-medium">
+                    <span class="flex items-center gap-1.5"><i data-lucide="radio" class="w-3.5 h-3.5 text-lavender-500"></i> warm focus hum</span>
+                    <span id="vol-hum-label" class="text-muted">0%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="0" oninput="setAmbientVolume('hum', this.value)" id="slider-hum" class="w-full" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Cozy Study Desk Companions -->
+            <div class="bg-paper rounded-3xl p-6 shadow-soft border border-sand space-y-3">
+              <h3 class="font-serif font-semibold text-base flex items-center gap-2 lowercase">
+                <i data-lucide="users" class="w-4 h-4 text-sage-600"></i> study table companions
+              </h3>
+              <div class="space-y-2.5 text-xs">
+                <div class="flex items-center justify-between bg-cream px-3 py-2 rounded-xl">
+                  <span class="font-medium text-ink">🌿 maya (med prep)</span>
+                  <span class="text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full">42m focused</span>
+                </div>
+                <div class="flex items-center justify-between bg-cream px-3 py-2 rounded-xl">
+                  <span class="font-medium text-ink">☕ leo (cs algorithms)</span>
+                  <span class="text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full">18m focused</span>
+                </div>
+                <div class="flex items-center justify-between bg-cream px-3 py-2 rounded-xl">
+                  <span class="font-medium text-ink">📖 hana (art history)</span>
+                  <span class="text-blush-600 bg-blush-50 px-2 py-0.5 rounded-full">on break</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: PASTE NOTES TO AUTO-GENERATE FLASHCARD DECK        -->
+  <!-- ========================================================= -->
+  <div id="paste-modal" class="fixed inset-0 z-50 bg-ink/30 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl max-w-lg w-full p-6 shadow-soft border border-sand space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-serif font-semibold text-lg lowercase">auto-generate flashcards</h3>
+        </div>
+        <button onclick="closePasteModal()" class="p-1.5 rounded-lg hover:bg-sand text-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-muted leading-relaxed">
+        paste your study notes below using <code class="bg-sand px-1.5 py-0.5 rounded text-ink">term - definition</code> on each line, or use <strong>ai generate</strong> to parse any paragraph automatically.
+      </p>
+
+      <input id="new-deck-title" type="text" placeholder="deck name (e.g., psychology chapter 4)" class="w-full bg-cream border border-[#E6E1D8] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-sage-500" />
+
+      <textarea id="paste-notes-textarea" rows="6" placeholder="Photosynthesis - Process used by plants to convert light energy into chemical energy&#10;Chlorophyll - Green pigment responsible for absorbing light&#10;Stomata - Tiny pores on leaves for gas exchange" class="w-full bg-cream border border-[#E6E1D8] rounded-xl p-3.5 text-xs leading-relaxed focus:outline-none focus:border-sage-500"></textarea>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button onclick="closePasteModal()" class="px-4 py-2 rounded-xl bg-sand hover:bg-[#E6E1D8] text-ink text-xs font-medium">cancel</button>
+        <button onclick="processPastedDeck()" class="px-4 py-2 rounded-xl bg-ink text-cream hover:bg-ink/90 text-xs font-semibold">quick parse</button>
+        <button onclick="processPastedDeckWithAI()" id="modal-ai-deck-btn" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ai generate
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // GEMINI AI API HELPER (WITH EXPONENTIAL BACKOFF)
+    // =========================================================
+    const apiKey = ""; // Runtime environment provides key automatically
+
+    async function callGeminiAPI({ userPrompt, systemInstruction = "", jsonSchema = null }) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }]
+      };
+
+      if (systemInstruction) {
+        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+
+      if (jsonSchema) {
+        payload.generationConfig = {
+          responseMimeType: "application/json",
+          responseSchema: jsonSchema
+        };
+      }
+
+      const delays = [1000, 2000, 4000, 8000, 16000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty AI response");
+          return jsonSchema ? JSON.parse(text) : text;
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    // =========================================================
+    // MULTI-USER ACCOUNT SYSTEM (ambitious.mind.co)
+    // =========================================================
+    const ACCOUNTS_INDEX_KEY = 'ambitious_mind_co_accounts_v1';
+    const ACTIVE_USER_KEY = 'ambitious_mind_co_active_user_v1';
+    let authMode = 'login'; // 'login' | 'signup'
+    let currentUser = null;
+
+    function getFutureDateStr(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return d.toISOString().split('T')[0];
+    }
+
+    function createDefaultUserState(userName = 'scholar') {
+      return {
+        workspaceTitle: 'ambitious.mind.co',
+        streak: 4,
+        todos: [
+          { id: 't1', text: 'review biology cell structure notes', done: true },
+          { id: 't2', text: 'try the ai study studio to generate flashcards', done: false },
+          { id: 't3', text: 'complete 1 pomodoro focus block (25m)', done: false }
+        ],
+        notes: [
+          {
+            id: 'n1',
+            subject: 'biology 101',
+            title: 'cell structure & organelles',
+            content: `<h1>eukaryotic cell overview</h1><p>cells are the basic building blocks of all living organisms. click <b>ai generate deck</b> above to turn any notes into flashcards automatically!</p><div class="note-callout">💡 <b>exam tip:</b> focus on the difference between energy production in plant vs. animal cells.</div><h2>key definitions</h2><ul><li>Mitochondria - The powerhouse of the cell; produces ATP through cellular respiration.</li><li>Ribosomes - Molecular machines responsible for protein synthesis.</li><li>Endoplasmic Reticulum - Network of membranes involved in protein and lipid synthesis.</li><li>Golgi Apparatus - Packages and modifies proteins for secretion.</li></ul>`
+          },
+          {
+            id: 'n2',
+            subject: 'world history',
+            title: 'the renaissance key concepts',
+            content: `<h1>origins of the renaissance</h1><p>began in florence, italy during the 14th century, marking a cultural bridge between the middle ages and modern history.</p><ul><li>Humanism - Intellectual movement emphasizing classical texts and human potential.</li><li>Patronage - Financial support given by wealthy families like the Medici to artists.</li><li>Printing Press - Invented by Johannes Gutenberg around 1440, accelerating literacy.</li></ul>`
+          }
+        ],
+        activeNoteId: 'n1',
+        decks: [
+          {
+            id: 'd1',
+            title: 'biology: cell organelles',
+            cards: [
+              { id: 'c1', term: 'Mitochondria', def: 'The powerhouse of the cell; generates ATP through cellular respiration.', mastered: true },
+              { id: 'c2', term: 'Ribosomes', def: 'Molecular machines responsible for translating RNA into proteins.', mastered: false },
+              { id: 'c3', term: 'Golgi Apparatus', def: 'Modifies, sorts, and packages proteins for secretion.', mastered: false },
+              { id: 'c4', term: 'Lysosome', def: 'Contains digestive enzymes to break down waste materials.', mastered: false }
+            ]
+          }
+        ],
+        activeDeckId: 'd1',
+        exams: [
+          {
+            id: 'e1',
+            name: 'biology midterm exam',
+            date: getFutureDateStr(6),
+            schedule: [
+              { id: 's1', dayLabel: 'day 1', topic: 'ch 1: cell structure & organelles', done: true },
+              { id: 's2', dayLabel: 'day 2', topic: 'ch 2: cellular respiration & atp', done: false },
+              { id: 's3', dayLabel: 'day 3', topic: 'ch 3: photosynthesis pathways', done: false },
+              { id: 's4', dayLabel: 'day 4', topic: 'ch 4: mitosis & meiosis', done: false },
+              { id: 's5', dayLabel: 'day 5', topic: 'full practice exam & weak spots', done: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = createDefaultUserState();
+
+    function getRegisteredAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_INDEX_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRegisteredAccounts(accounts) {
+      try {
+        localStorage.setItem(ACCOUNTS_INDEX_KEY, JSON.stringify(accounts));
+      } catch (e) {}
+    }
+
+    function getUserStorageKey(email) {
+      return `ambitious_mind_co_data_${email.toLowerCase().trim()}`;
+    }
+
+    function loadUserWorkspace(user) {
+      currentUser = user;
+      try {
+        localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(user));
+        const raw = localStorage.getItem(getUserStorageKey(user.email));
+        if (raw) {
+          state = { ...createDefaultUserState(user.name), ...JSON.parse(raw) };
+        } else {
+          state = createDefaultUserState(user.name);
+          saveState();
+        }
+      } catch (e) {
+        state = createDefaultUserState(user.name);
+      }
+
+      // Update Sidebar Profile Info
+      const initials = (user.name || user.email).slice(0, 2).toUpperCase();
+      document.getElementById('user-avatar-initials').textContent = initials;
+      document.getElementById('sidebar-user-name').textContent = (user.name || 'scholar').toLowerCase();
+      document.getElementById('sidebar-user-email').textContent = user.email.toLowerCase();
+
+      // Hide auth modal & refresh views
+      document.getElementById('auth-portal').classList.add('hidden');
+      renderDashboard();
+      renderNotesEditor();
+      renderRecallStudio();
+      renderPlanner();
+      updateTimerUI();
+    }
+
+    function saveState() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(getUserStorageKey(currentUser.email), JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('auth-tab-login');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const nameGroup = document.getElementById('auth-name-group');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const errEl = document.getElementById('auth-error-msg');
+      errEl.classList.add('hidden');
+
+      if (mode === 'login') {
+        loginTab.className = 'py-2 rounded-xl text-xs font-semibold bg-paper text-ink shadow-card transition';
+        signupTab.className = 'py-2 rounded-xl text-xs font-medium text-muted hover:text-ink transition';
+        nameGroup.classList.add('hidden');
+        submitBtn.textContent = 'sign in to ambitious.mind.co';
+      } else {
+        signupTab.className = 'py-2 rounded-xl text-xs font-semibold bg-paper text-ink shadow-card transition';
+        loginTab.className = 'py-2 rounded-xl text-xs font-medium text-muted hover:text-ink transition';
+        nameGroup.classList.remove('hidden');
+        submitBtn.textContent = 'create free ambitious.mind.co account';
+      }
+    }
+
+    function handleEmailAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password-input').value;
+      const nameInput = document.getElementById('auth-name-input').value.trim();
+      const errEl = document.getElementById('auth-error-msg');
+      errEl.classList.add('hidden');
+
+      const accounts = getRegisteredAccounts();
+
+      if (authMode === 'signup') {
+        if (accounts[email]) {
+          errEl.textContent = 'an account with this email already exists. please sign in instead.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const displayName = nameInput || email.split('@')[0];
+        accounts[email] = { email, password, name: displayName };
+        saveRegisteredAccounts(accounts);
+        loadUserWorkspace({ email, name: displayName });
+        showToast(`welcome to ambitious.mind.co, ${displayName.toLowerCase()}!`);
+      } else {
+        if (!accounts[email]) {
+          // Auto-create seamless account if first time on this browser so testing is frictionless
+          const displayName = email.split('@')[0];
+          accounts[email] = { email, password, name: displayName };
+          saveRegisteredAccounts(accounts);
+          loadUserWorkspace({ email, name: displayName });
+          showToast(`signed in as ${email}`);
+          return;
+        }
+        if (accounts[email].password !== password) {
+          errEl.textContent = 'incorrect password for this email.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        loadUserWorkspace({ email, name: accounts[email].name });
+        showToast(`welcome back, ${accounts[email].name.toLowerCase()}!`);
+      }
+    }
+
+    function enterGuestWorkspace() {
+      loadUserWorkspace({ email: 'guest@ambitious.mind.co', name: 'guest scholar' });
+      showToast('entered guest workspace');
+    }
+
+    function signOutUser() {
+      localStorage.removeItem(ACTIVE_USER_KEY);
+      currentUser = null;
+      renderSavedProfiles();
+      document.getElementById('auth-portal').classList.remove('hidden');
+    }
+
+    function renderSavedProfiles() {
+      const accounts = getRegisteredAccounts();
+      const emails = Object.keys(accounts);
+      const box = document.getElementById('saved-profiles-box');
+      const list = document.getElementById('saved-profiles-list');
+
+      if (emails.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+      emails.forEach(em => {
+        const acc = accounts[em];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => loadUserWorkspace({ email: acc.email, name: acc.name });
+        btn.className = 'px-3 py-1.5 rounded-full bg-cream hover:bg-sage-50 border border-sand text-[11px] font-medium text-ink transition lowercase';
+        btn.textContent = `${acc.name} (${acc.email})`;
+        list.appendChild(btn);
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg.toLowerCase();
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // =========================================================
+    // AI STUDY STUDIO & TUTOR LOGIC (GEMINI API)
+    // =========================================================
+    let lastAiSummaryText = "";
+
+    function importCurrentNoteToAI() {
+      const activeNote = state.notes.find(n => n.id === state.activeNoteId);
+      if (!activeNote) {
+        showToast('no active note found');
+        return;
+      }
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = activeNote.content;
+      const plainText = tempDiv.innerText.trim();
+      document.getElementById('ai-source-notes').value = `${activeNote.title}\n\n${plainText}`;
+      showToast(`loaded "${activeNote.title}" into ai studio`);
+    }
+
+    async function runAiFlashcardGenerator() {
+      const notesText = document.getElementById('ai-source-notes').value.trim();
+      if (!notesText) {
+        showToast('paste some study notes first!');
+        return;
+      }
+
+      const btn = document.getElementById('ai-gen-cards-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>generating...</span>`;
+      lucide.createIcons();
+
+      try {
+        const result = await callGeminiAPI({
+          systemInstruction: "You are an expert study assistant for ambitious.mind.co. Extract the most important concepts, terms, formulas, or facts from the student's notes and turn them into concise, high-yield flashcards.",
+          userPrompt: `Create 4 to 8 study flashcards from these notes:\n\n${notesText}`,
+          jsonSchema: {
+            type: "OBJECT",
+            properties: {
+              deckTitle: { type: "STRING" },
+              cards: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    term: { type: "STRING" },
+                    def: { type: "STRING" }
+                  },
+                  required: ["term", "def"]
+                }
+              }
+            },
+            required: ["deckTitle", "cards"]
+          }
+        });
+
+        if (result && Array.isArray(result.cards) && result.cards.length > 0) {
+          const newDeck = {
+            id: 'd_ai_' + Date.now(),
+            title: `✨ ${result.deckTitle || 'ai study deck'}`.toLowerCase(),
+            cards: result.cards.map((c, idx) => ({
+              id: 'c_ai_' + Date.now() + '_' + idx,
+              term: c.term,
+              def: c.def,
+              mastered: false
+            }))
+          };
+
+          state.decks.unshift(newDeck);
+          state.activeDeckId = newDeck.id;
+          currentCardIndex = 0;
+          isCardFlipped = false;
+          saveState();
+          switchTab('recall');
+          showToast(`ai created ${newDeck.cards.length} flashcards!`);
+        }
+      } catch (err) {
+        // Graceful fallback to smart line parser if offline/throttled
+        const fallbackCards = parseTextToCards(notesText);
+        if (fallbackCards.length > 0) {
+          const newDeck = { id: 'd_' + Date.now(), title: 'parsed study deck', cards: fallbackCards };
+          state.decks.unshift(newDeck);
+          state.activeDeckId = newDeck.id;
+          saveState();
+          switchTab('recall');
+          showToast(`created ${fallbackCards.length} flashcards!`);
+        } else {
+          showToast('ai service busy — try again in a moment');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    async function runAiSummaryGenerator() {
+      const notesText = document.getElementById('ai-source-notes').value.trim();
+      if (!notesText) {
+        showToast('paste some study notes first!');
+        return;
+      }
+
+      const btn = document.getElementById('ai-gen-summary-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>summarizing...</span>`;
+      lucide.createIcons();
+
+      try {
+        const summary = await callGeminiAPI({
+          systemInstruction: "You are a warm, encouraging study tutor for ambitious.mind.co. Summarize the student's notes into a clean, scannable exam cheat-sheet with: 1) Core Big Picture (2 sentences), 2) Key Bullet Takeaways, and 3) One Memory Trick / Mnemonic. Keep formatting clean without markdown asterisks.",
+          userPrompt: `Summarize these notes into a concise exam cheat-sheet:\n\n${notesText}`
+        });
+
+        lastAiSummaryText = summary;
+        const outBox = document.getElementById('ai-studio-output-box');
+        const outContent = document.getElementById('ai-studio-output-content');
+        const saveBtn = document.getElementById('ai-save-note-btn');
+
+        outBox.classList.remove('hidden');
+        document.getElementById('ai-output-badge').textContent = '✨ ai exam cheat-sheet';
+        outContent.textContent = summary;
+        saveBtn.classList.remove('hidden');
+        lucide.createIcons();
+        showToast('ai summary ready!');
+      } catch (err) {
+        showToast('could not reach ai right now — please retry');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    function saveAiSummaryToNotes() {
+      if (!lastAiSummaryText) return;
+      const formattedHtml = lastAiSummaryText
+        .split('\n')
+        .filter(Boolean)
+        .map(line => `<p>${escapeHtml(line)}</p>`)
+        .join('');
+
+      const newNote = {
+        id: 'n_ai_' + Date.now(),
+        subject: 'ai cheat-sheet',
+        title: 'ai study summary',
+        content: `<div class="note-callout">✨ generated by ambitious.mind.co ai studio</div>${formattedHtml}`
+      };
+
+      state.notes.unshift(newNote);
+      state.activeNoteId = newNote.id;
+      saveState();
+      switchTab('notes');
+      showToast('saved summary to your notion notes!');
+    }
+
+    async function convertCurrentNoteWithAI() {
+      const activeNote = state.notes.find(n => n.id === state.activeNoteId);
+      if (!activeNote) return;
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = activeNote.content;
+      const plainText = tempDiv.innerText.trim();
+
+      if (!plainText) {
+        showToast('write some notes first!');
+        return;
+      }
+
+      document.getElementById('ai-source-notes').value = `${activeNote.title}\n\n${plainText}`;
+      const btn = document.getElementById('note-ai-cards-btn');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> ai building...`;
+      lucide.createIcons();
+
+      try {
+        await runAiFlashcardGenerator();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        lucide.createIcons();
+      }
+    }
+
+    async function processPastedDeckWithAI() {
+      const raw = document.getElementById('paste-notes-textarea').value.trim();
+      if (!raw) {
+        showToast('paste some notes first!');
+        return;
+      }
+      document.getElementById('ai-source-notes').value = raw;
+      closePasteModal();
+      switchTab('ai');
+      await runAiFlashcardGenerator();
+    }
+
+    function sendQuickAiPrompt(promptText) {
+      document.getElementById('ai-chat-input').value = promptText;
+      handleAiChatSubmit(new Event('submit'));
+    }
+
+    function clearAiChat() {
+      const box = document.getElementById('ai-chat-messages');
+      box.innerHTML = `
+        <div class="bg-sage-50 border border-sage-100 rounded-2xl p-3.5 text-xs sm:text-sm text-ink leading-relaxed">
+          chat cleared! what would you like to study next on <strong>ambitious.mind.co</strong>?
+        </div>
+      `;
+    }
+
+    async function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const question = input.value.trim();
+      if (!question) return;
+
+      const chatBox = document.getElementById('ai-chat-messages');
+      const sendBtn = document.getElementById('ai-chat-send-btn');
+
+      // Append User Bubble
+      const userBubble = document.createElement('div');
+      userBubble.className = 'bg-ink text-cream rounded-2xl rounded-br-xs p-3.5 text-xs sm:text-sm ml-8 leading-relaxed';
+      userBubble.textContent = question;
+      chatBox.appendChild(userBubble);
+
+      input.value = '';
+      sendBtn.disabled = true;
+
+      // Append Thinking Bubble
+      const thinkingBubble = document.createElement('div');
+      thinkingBubble.className = 'bg-cream border border-sand rounded-2xl p-3.5 text-xs text-muted mr-8 flex items-center gap-2';
+      thinkingBubble.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-sage-600"></i> <span>ambitious.mind ai is thinking...</span>`;
+      chatBox.appendChild(thinkingBubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      lucide.createIcons();
+
+      // Gather active note context so AI knows what the student is studying
+      const activeNote = state.notes.find(n => n.id === state.activeNoteId);
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = activeNote ? activeNote.content : '';
+      const noteContext = activeNote ? `Active Note Title: ${activeNote.title}\nNote Content: ${tempDiv.innerText.slice(0, 1500)}` : '';
+
+      try {
+        const reply = await callGeminiAPI({
+          systemInstruction: `You are the friendly, encouraging AI Study Tutor inside ambitious.mind.co. Help students understand concepts clearly, generate practice questions, and encourage active recall. Keep answers concise, structured, and easy to read. Context from student's current notebook:\n${noteContext}`,
+          userPrompt: question
+        });
+
+        thinkingBubble.remove();
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'bg-sage-50 border border-sage-100 rounded-2xl rounded-bl-xs p-3.5 text-xs sm:text-sm text-ink mr-6 leading-relaxed whitespace-pre-line';
+        aiBubble.textContent = reply;
+        chatBox.appendChild(aiBubble);
+      } catch (err) {
+        thinkingBubble.remove();
+        const errBubble = document.createElement('div');
+        errBubble.className = 'bg-blush-50 border border-blush-100 rounded-2xl p-3.5 text-xs text-blush-600 mr-8';
+        errBubble.textContent = 'i had trouble connecting right now—please try asking again in a second!';
+        chatBox.appendChild(errBubble);
+      } finally {
+        sendBtn.disabled = false;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    // =========================================================
+    // NAVIGATION & WORKSPACE TITLE
+    // =========================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabName) {
+          btn.classList.add('bg-paper', 'text-ink', 'shadow-card');
+          btn.classList.remove('text-muted');
+        } else {
+          btn.classList.remove('bg-paper', 'text-ink', 'shadow-card');
+          btn.classList.add('text-muted');
+        }
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'notes') renderNotesEditor();
+      if (tabName === 'recall') renderRecallStudio();
+      if (tabName === 'planner') renderPlanner();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function updateWorkspaceTitle(val) {
+      const trimmed = (val.trim() || 'ambitious.mind.co').toLowerCase();
+      state.workspaceTitle = trimmed;
+      document.getElementById('workspace-title-input').value = trimmed;
+      document.getElementById('mobile-brand-title').textContent = trimmed;
+      saveState();
+      showToast('workspace renamed');
+    }
+
+    // =========================================================
+    // LIVE CLOCK & GREETING
+    // =========================================================
+    function updateClock() {
+      const now = new Date();
+      const firstName = currentUser && currentUser.name ? currentUser.name.split(' ')[0].toLowerCase() : 'scholar';
+      const greetEl = document.getElementById('greeting-heading');
+      if (greetEl) greetEl.textContent = `welcome back to ambitious.mind.co, ${firstName}.`;
+
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }).toLowerCase();
+
+      const clockEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-date-display');
+      if (clockEl) clockEl.textContent = timeStr;
+      if (dateEl) dateEl.textContent = dateStr;
+    }
+
+    // =========================================================
+    // DASHBOARD RENDERING & TODOS
+    // =========================================================
+    function renderDashboard() {
+      renderTodos();
+      renderDashboardExams();
+      renderSidebarNotebooks();
+      updateClock();
+      document.getElementById('workspace-title-input').value = state.workspaceTitle || 'ambitious.mind.co';
+      document.getElementById('mobile-brand-title').textContent = state.workspaceTitle || 'ambitious.mind.co';
+    }
+
+    function renderTodos() {
+      const list = document.getElementById('dashboard-todo-list');
+      const pill = document.getElementById('todo-progress-pill');
+      list.innerHTML = '';
+
+      const completed = state.todos.filter(t => t.done).length;
+      pill.textContent = `${completed}/${state.todos.length}`;
+
+      if (state.todos.length === 0) {
+        list.innerHTML = `<li class="text-xs text-muted text-center py-6">no tasks yet. add your top study goal above!</li>`;
+        return;
+      }
+
+      state.todos.forEach(todo => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 bg-cream/80 hover:bg-cream px-3 py-2.5 rounded-xl border border-sand/80 transition group';
+        li.innerHTML = `
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${todo.done ? 'checked' : ''} onchange="toggleTodo('${todo.id}')" class="w-4 h-4 rounded accent-[#71897E] cursor-pointer" />
+            <span class="text-xs sm:text-sm truncate ${todo.done ? 'line-through text-muted' : 'text-ink'}">${escapeHtml(todo.text)}</span>
+          </label>
+          <button onclick="deleteTodo('${todo.id}')" class="opacity-0 group-hover:opacity-100 text-muted hover:text-blush-600 transition p-1">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        list.appendChild(li);
+      });
+      lucide.createIcons();
+    }
+
+    function addTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-todo-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.todos.unshift({ id: 't_' + Date.now(), text, done: false });
+      input.value = '';
+      saveState();
+      renderTodos();
+    }
+
+    function toggleTodo(id) {
+      const item = state.todos.find(t => t.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderTodos();
+      }
+    }
+
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(t => t.id !== id);
+      saveState();
+      renderTodos();
+    }
+
+    function clearCompletedTodos() {
+      state.todos = state.todos.filter(t => !t.done);
+      saveState();
+      renderTodos();
+    }
+
+    function renderDashboardExams() {
+      const container = document.getElementById('dashboard-exams-list');
+      container.innerHTML = '';
+
+      if (state.exams.length === 0) {
+        container.innerHTML = `<p class="text-xs text-muted text-center py-6">no exams scheduled yet.</p>`;
+        return;
+      }
+
+      state.exams.slice(0, 3).forEach(exam => {
+        const daysLeft = getDaysRemaining(exam.date);
+        const doneCount = exam.schedule.filter(s => s.done).length;
+        const pct = exam.schedule.length ? Math.round((doneCount / exam.schedule.length) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-cream border border-sand space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-ink truncate">${escapeHtml(exam.name)}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${daysLeft <= 3 ? 'bg-blush-100 text-blush-600' : 'bg-lavender-100 text-ink'} shrink-0">
+              ${daysLeft === 0 ? 'today!' : daysLeft < 0 ? 'passed' : `${daysLeft}d left`}
+            </span>
+          </div>
+          <div class="w-full h-1.5 bg-sand rounded-full overflow-hidden">
+            <div class="h-full bg-sage-500 rounded-full transition-all" style="width: ${pct}%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-muted">
+            <span>${doneCount}/${exam.schedule.length} topics done</span>
+            <span>${pct}%</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // NOTION-STYLE NOTES & FLASHCARD CONVERTER
+    // =========================================================
+    function renderSidebarNotebooks() {
+      const list = document.getElementById('sidebar-notebooks-list');
+      const countBadge = document.getElementById('nav-notes-count');
+      countBadge.textContent = state.notes.length;
+      list.innerHTML = '';
+
+      state.notes.forEach(note => {
+        const btn = document.createElement('button');
+        const isActive = note.id === state.activeNoteId;
+        btn.onclick = () => {
+          state.activeNoteId = note.id;
+          saveState();
+          switchTab('notes');
+        };
+        btn.className = `flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-left truncate transition ${isActive ? 'bg-paper/80 text-ink font-medium' : 'text-muted hover:text-ink hover:bg-paper/40'}`;
+        btn.innerHTML = `
+          <i data-lucide="file" class="w-3.5 h-3.5 shrink-0 text-sage-600"></i>
+          <span class="truncate">${escapeHtml(note.title || 'untitled')}</span>
+        `;
+        list.appendChild(btn);
+      });
+      lucide.createIcons();
+    }
+
+    function renderNotesEditor() {
+      renderSidebarNotebooks();
+      const pageList = document.getElementById('notes-page-list');
+      pageList.innerHTML = '';
+
+      state.notes.forEach(note => {
+        const isSelected = note.id === state.activeNoteId;
+        const item = document.createElement('button');
+        item.onclick = () => {
+          state.activeNoteId = note.id;
+          saveState();
+          renderNotesEditor();
+        };
+        item.className = `w-full text-left p-2.5 rounded-xl transition flex flex-col gap-0.5 ${isSelected ? 'bg-sage-50 border border-sage-200' : 'hover:bg-cream'}`;
+        item.innerHTML = `
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-sage-700">${escapeHtml(note.subject || 'general')}</span>
+          <span class="text-xs font-semibold text-ink truncate">${escapeHtml(note.title || 'untitled page')}</span>
+        `;
+        pageList.appendChild(item);
+      });
+
+      const activeNote = state.notes.find(n => n.id === state.activeNoteId) || state.notes[0];
+      if (!activeNote) return;
+      state.activeNoteId = activeNote.id;
+
+      document.getElementById('note-subject-input').value = activeNote.subject || '';
+      document.getElementById('note-title-input').value = activeNote.title || '';
+      const editor = document.getElementById('note-content-editor');
+      if (editor.innerHTML !== activeNote.content) {
+        editor.innerHTML = activeNote.content || '';
+      }
+      updateWordCount();
+    }
+
+    function saveCurrentNote() {
+      const activeNote = state.notes.find(n => n.id === state.activeNoteId);
+      if (!activeNote) return;
+
+      activeNote.subject = document.getElementById('note-subject-input').value;
+      activeNote.title = document.getElementById('note-title-input').value;
+      activeNote.content = document.getElementById('note-content-editor').innerHTML;
+
+      saveState();
+      updateWordCount();
+      renderSidebarNotebooks();
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('note-content-editor').innerText || '';
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      document.getElementById('note-word-count').textContent = `${words} words`;
+    }
+
+    function createNewNote() {
+      const newNote = {
+        id: 'n_' + Date.now(),
+        subject: 'new subject',
+        title: 'untitled study notes',
+        content: `<p>write your notes here, then click <b>ai generate deck</b> above to turn them into flashcards!</p>`
+      };
+      state.notes.unshift(newNote);
+      state.activeNoteId = newNote.id;
+      saveState();
+      switchTab('notes');
+      showToast('created new notebook page');
+    }
+
+    function deleteCurrentNote() {
+      if (state.notes.length <= 1) {
+        showToast('keep at least one notebook page');
+        return;
+      }
+      state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
+      state.activeNoteId = state.notes[0].id;
+      saveState();
+      renderNotesEditor();
+      showToast('page deleted');
+    }
+
+    function formatDoc(cmd, value = null) {
+      document.execCommand(cmd, false, value);
+      document.getElementById('note-content-editor').focus();
+      saveCurrentNote();
+    }
+
+    function insertCalloutBlock() {
+      const html = `<div class="note-callout">💡 <b>key takeaway:</b> type your summary here...</div><p><br></p>`;
+      document.execCommand('insertHTML', false, html);
+      saveCurrentNote();
+    }
+
+    function insertDefinitionTemplate() {
+      const html = `<ul><li><b>Concept Term</b> - Write clear definition here.</li></ul>`;
+      document.execCommand('insertHTML', false, html);
+      saveCurrentNote();
+    }
+
+    function parseTextToCards(rawText) {
+      const lines = rawText
+        .split(/\n+/)
+        .map(line => line.replace(/^[•\-\*]\s*/, '').trim())
+        .filter(Boolean);
+
+      const cards = [];
+      lines.forEach((line, idx) => {
+        const match = line.match(/^(.+?)\s*(?:-|–|—|:)\s+(.+)$/);
+        if (match && match[1].length < 90 && match[2].length > 2) {
+          cards.push({
+            id: 'c_' + Date.now() + '_' + idx,
+            term: match[1].trim(),
+            def: match[2].trim(),
+            mastered: false
+          });
+        }
+      });
+      return cards;
+    }
+
+    function convertCurrentNoteToFlashcards() {
+      const activeNote = state.notes.find(n => n.id === state.activeNoteId);
+      if (!activeNote) return;
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = activeNote.content;
+      tempDiv.querySelectorAll('li, p, div, h1, h2').forEach(el => {
+        el.insertAdjacentText('afterend', '\n');
+      });
+
+      const extractedText = tempDiv.innerText || '';
+      const generatedCards = parseTextToCards(extractedText);
+
+      if (generatedCards.length === 0) {
+        showToast('no "term - def" pairs found — try "ai generate deck" instead!');
+        return;
+      }
+
+      const newDeck = {
+        id: 'd_' + Date.now(),
+        title: `${activeNote.title || 'notes'} deck`.toLowerCase(),
+        cards: generatedCards
+      };
+
+      state.decks.unshift(newDeck);
+      state.activeDeckId = newDeck.id;
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      saveState();
+      switchTab('recall');
+      showToast(`created ${generatedCards.length} flashcards!`);
+    }
+
+    // =========================================================
+    // ACTIVE RECALL STUDIO (FLASHCARDS & QUIZ MODE)
+    // =========================================================
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+    let recallMode = 'cards';
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderRecallStudio() {
+      const selector = document.getElementById('deck-selector');
+      selector.innerHTML = '';
+
+      state.decks.forEach(deck => {
+        const opt = document.createElement('option');
+        opt.value = deck.id;
+        opt.textContent = `${deck.title} (${deck.cards.length} cards)`;
+        if (deck.id === state.activeDeckId) opt.selected = true;
+        selector.appendChild(opt);
+      });
+
+      const activeDeck = getActiveDeck();
+      if (!activeDeck) return;
+
+      const masteredCount = activeDeck.cards.filter(c => c.mastered).length;
+      document.getElementById('deck-mastered-count').textContent = masteredCount;
+      document.getElementById('deck-total-count').textContent = activeDeck.cards.length;
+
+      if (recallMode === 'cards') {
+        document.getElementById('recall-cards-view').classList.remove('hidden');
+        document.getElementById('recall-quiz-view').classList.add('hidden');
+        renderCurrentCard();
+      } else {
+        document.getElementById('recall-cards-view').classList.add('hidden');
+        document.getElementById('recall-quiz-view').classList.remove('hidden');
+        renderQuiz();
+      }
+    }
+
+    function getActiveDeck() {
+      return state.decks.find(d => d.id === state.activeDeckId) || state.decks[0];
+    }
+
+    function selectDeck(deckId) {
+      state.activeDeckId = deckId;
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      saveState();
+      if (recallMode === 'quiz') startNewQuiz();
+      renderRecallStudio();
+    }
+
+    function setRecallMode(mode) {
+      recallMode = mode;
+      const cardsBtn = document.getElementById('mode-cards-btn');
+      const quizBtn = document.getElementById('mode-quiz-btn');
+
+      if (mode === 'cards') {
+        cardsBtn.className = 'px-4 py-2 rounded-xl text-xs font-semibold bg-sage-100 text-sage-700 transition flex items-center gap-1.5';
+        quizBtn.className = 'px-4 py-2 rounded-xl text-xs font-medium text-muted hover:text-ink transition flex items-center gap-1.5';
+      } else {
+        quizBtn.className = 'px-4 py-2 rounded-xl text-xs font-semibold bg-blush-100 text-blush-600 transition flex items-center gap-1.5';
+        cardsBtn.className = 'px-4 py-2 rounded-xl text-xs font-medium text-muted hover:text-ink transition flex items-center gap-1.5';
+        startNewQuiz();
+      }
+      renderRecallStudio();
+    }
+
+    function renderCurrentCard() {
+      const deck = getActiveDeck();
+      if (!deck || deck.cards.length === 0) return;
+
+      if (currentCardIndex >= deck.cards.length) currentCardIndex = 0;
+      if (currentCardIndex < 0) currentCardIndex = deck.cards.length - 1;
+
+      const card = deck.cards[currentCardIndex];
+      document.getElementById('flashcard-front-text').textContent = card.term;
+      document.getElementById('flashcard-back-text').textContent = card.def;
+      document.getElementById('card-counter').textContent = `card ${currentCardIndex + 1} of ${deck.cards.length}`;
+
+      const badge = document.getElementById('card-status-badge');
+      if (card.mastered) {
+        badge.textContent = 'mastered ✓';
+        badge.className = 'absolute top-5 right-5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sage-100 text-sage-700';
+      } else {
+        badge.textContent = 'needs review';
+        badge.className = 'absolute top-5 right-5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-blush-50 text-blush-600';
+      }
+
+      const inner = document.getElementById('flashcard-inner');
+      if (isCardFlipped) inner.classList.add('rotate-y-180');
+      else inner.classList.remove('rotate-y-180');
+    }
+
+    function flipCard() {
+      isCardFlipped = !isCardFlipped;
+      renderCurrentCard();
+    }
+
+    function nextCard() {
+      isCardFlipped = false;
+      currentCardIndex++;
+      renderCurrentCard();
+    }
+
+    function prevCard() {
+      isCardFlipped = false;
+      currentCardIndex--;
+      renderCurrentCard();
+    }
+
+    function markCardStatus(mastered) {
+      const deck = getActiveDeck();
+      if (!deck || !deck.cards[currentCardIndex]) return;
+      deck.cards[currentCardIndex].mastered = mastered;
+      saveState();
+      renderRecallStudio();
+      setTimeout(() => nextCard(), 220);
+    }
+
+    function shuffleCurrentDeck() {
+      const deck = getActiveDeck();
+      if (!deck) return;
+      for (let i = deck.cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck.cards[i], deck.cards[j]] = [deck.cards[j], deck.cards[i]];
+      }
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      saveState();
+      renderRecallStudio();
+      showToast('deck shuffled');
+    }
+
+    function addSingleCard(e) {
+      e.preventDefault();
+      const termInput = document.getElementById('quick-card-term');
+      const defInput = document.getElementById('quick-card-def');
+      const deck = getActiveDeck();
+      if (!deck) return;
+
+      deck.cards.push({
+        id: 'c_' + Date.now(),
+        term: termInput.value.trim(),
+        def: defInput.value.trim(),
+        mastered: false
+      });
+
+      termInput.value = '';
+      defInput.value = '';
+      currentCardIndex = deck.cards.length - 1;
+      isCardFlipped = false;
+      saveState();
+      renderRecallStudio();
+      showToast('added card to deck');
+    }
+
+    function openPasteModal() {
+      document.getElementById('paste-modal').classList.remove('hidden');
+      document.getElementById('paste-modal').classList.add('flex');
+    }
+
+    function closePasteModal() {
+      document.getElementById('paste-modal').classList.add('hidden');
+      document.getElementById('paste-modal').classList.remove('flex');
+    }
+
+    function processPastedDeck() {
+      const title = (document.getElementById('new-deck-title').value.trim() || 'custom study deck').toLowerCase();
+      const raw = document.getElementById('paste-notes-textarea').value;
+      const cards = parseTextToCards(raw);
+
+      if (cards.length === 0) {
+        showToast('format as "term - def" or click "ai generate"!');
+        return;
+      }
+
+      const newDeck = {
+        id: 'd_' + Date.now(),
+        title,
+        cards
+      };
+
+      state.decks.unshift(newDeck);
+      state.activeDeckId = newDeck.id;
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      saveState();
+
+      document.getElementById('new-deck-title').value = '';
+      document.getElementById('paste-notes-textarea').value = '';
+      closePasteModal();
+      setRecallMode('cards');
+      showToast(`generated ${cards.length} flashcards!`);
+    }
+
+    function startNewQuiz() {
+      const deck = getActiveDeck();
+      if (!deck || deck.cards.length < 2) {
+        quizQuestions = [];
+        return;
+      }
+
+      const shuffled = [...deck.cards].sort(() => Math.random() - 0.5);
+      quizQuestions = shuffled.map(card => {
+        const distractors = deck.cards
+          .filter(c => c.id !== card.id)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map(c => c.def);
+
+        const options = [...distractors, card.def].sort(() => Math.random() - 0.5);
+        return {
+          term: card.term,
+          correctAnswer: card.def,
+          options
+        };
+      });
+
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      const deck = getActiveDeck();
+
+      if (!deck || deck.cards.length < 2) {
+        container.innerHTML = `<p class="text-sm text-muted text-center py-8">add at least 2 cards to this deck to generate a multiple-choice quiz!</p>`;
+        return;
+      }
+
+      if (quizIndex >= quizQuestions.length) {
+        const pct = Math.round((quizScore / quizQuestions.length) * 100);
+        container.innerHTML = `
+          <div class="text-center space-y-4 py-4">
+            <div class="w-14 h-14 rounded-2xl bg-sage-100 text-sage-700 mx-auto flex items-center justify-center">
+              <i data-lucide="award" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink lowercase">quiz complete!</h3>
+            <p class="text-sm text-muted">you scored <strong class="text-ink">${quizScore} out of ${quizQuestions.length}</strong> (${pct}%)</p>
+            <button onclick="startNewQuiz(); renderQuiz();" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition">
+              retake quiz
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const q = quizQuestions[quizIndex];
+      container.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-muted">
+          <span>question ${quizIndex + 1} of ${quizQuestions.length}</span>
+          <span>score: <strong class="text-sage-700">${quizScore}</strong></span>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-blush-600">define this term:</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1">${escapeHtml(q.term)}</h3>
+        </div>
+        <div class="space-y-2.5" id="quiz-options-list">
+          ${q.options.map((opt, idx) => `
+            <button onclick="handleQuizAnswer(${idx})" class="quiz-opt-btn w-full text-left p-3.5 rounded-2xl border border-sand bg-cream/60 hover:bg-cream text-xs sm:text-sm text-ink transition">
+              ${escapeHtml(opt)}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quiz-next-area" class="hidden pt-2 flex justify-end">
+          <button onclick="quizIndex++; quizAnswered = false; renderQuiz();" class="px-5 py-2 rounded-xl bg-ink text-cream text-xs font-semibold">
+            next question →
+          </button>
+        </div>
+      `;
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = quizQuestions[quizIndex];
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+
+      buttons.forEach((btn, idx) => {
+        const text = q.options[idx];
+        if (text === q.correctAnswer) {
+          btn.classList.remove('bg-cream/60', 'border-sand');
+          btn.classList.add('bg-sage-100', 'border-sage-500', 'font-semibold', 'text-sage-700');
+        } else if (idx === selectedIdx) {
+          btn.classList.remove('bg-cream/60', 'border-sand');
+          btn.classList.add('bg-blush-100', 'border-blush-500', 'text-blush-600');
+        }
+      });
+
+      if (q.options[selectedIdx] === q.correctAnswer) {
+        quizScore++;
+      }
+
+      document.getElementById('quiz-next-area').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // EXAM & RESCUE PLANNER
+    // =========================================================
+    function getDaysRemaining(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const examDate = new Date(dateStr + 'T00:00:00');
+      const diffTime = examDate - today;
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function generateRescuePlan(e) {
+      e.preventDefault();
+      const name = document.getElementById('exam-name-input').value.trim().toLowerCase();
+      const date = document.getElementById('exam-date-input').value;
+      const rawTopics = document.getElementById('exam-topics-input').value;
+
+      const topics = rawTopics
+        .split(/[\n,]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      if (!name || !date || topics.length === 0) return;
+
+      const daysLeft = Math.max(1, getDaysRemaining(date));
+      const studyDays = daysLeft > 2 ? daysLeft - 1 : daysLeft;
+      const topicsPerDay = Math.ceil(topics.length / studyDays);
+
+      const schedule = [];
+      let topicCursor = 0;
+
+      for (let day = 1; day <= studyDays && topicCursor < topics.length; day++) {
+        const slice = topics.slice(topicCursor, topicCursor + topicsPerDay);
+        topicCursor += topicsPerDay;
+        schedule.push({
+          id: 's_' + Date.now() + '_' + day,
+          dayLabel: `day ${day}`,
+          topic: slice.join(' + '),
+          done: false
+        });
+      }
+
+      if (daysLeft > 2) {
+        schedule.push({
+          id: 's_' + Date.now() + '_rev',
+          dayLabel: `day ${daysLeft} (eve)`,
+          topic: 'final active recall review & past paper',
+          done: false
+        });
+      }
+
+      state.exams.unshift({
+        id: 'e_' + Date.now(),
+        name,
+        date,
+        schedule
+      });
+
+      saveState();
+      document.getElementById('exam-name-input').value = '';
+      document.getElementById('exam-topics-input').value = '';
+      renderPlanner();
+      showToast('rescue study plan generated!');
+    }
+
+    function renderPlanner() {
+      const container = document.getElementById('planner-exams-container');
+      container.innerHTML = '';
+
+      if (state.exams.length === 0) {
+        container.innerHTML = `
+          <div class="bg-paper rounded-3xl p-10 text-center border border-sand">
+            <p class="text-sm text-muted">no active exam plans yet. use the generator on the left to build one!</p>
+          </div>
+        `;
+        return;
+      }
+
+      state.exams.forEach(exam => {
+        const daysLeft = getDaysRemaining(exam.date);
+        const doneCount = exam.schedule.filter(s => s.done).length;
+        const pct = exam.schedule.length ? Math.round((doneCount / exam.schedule.length) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'bg-paper rounded-3xl p-6 shadow-soft border border-sand space-y-4';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-serif text-lg font-semibold text-ink">${escapeHtml(exam.name)}</h3>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${daysLeft <= 3 ? 'bg-blush-100 text-blush-600' : 'bg-sage-100 text-sage-700'}">
+                  ${daysLeft === 0 ? 'exam today!' : daysLeft < 0 ? 'completed' : `${daysLeft} days left`}
+                </span>
+              </div>
+              <p class="text-xs text-muted mt-0.5">target date: ${exam.date} • ${pct}% ready</p>
+            </div>
+            <button onclick="deleteExam('${exam.id}')" class="p-2 rounded-xl hover:bg-blush-50 text-muted hover:text-blush-600 transition" title="Remove Exam">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="w-full h-2 bg-sand rounded-full overflow-hidden">
+            <div class="h-full bg-sage-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            ${exam.schedule.map(step => `
+              <label class="flex items-center gap-3 p-3 rounded-2xl bg-cream/80 hover:bg-cream border border-sand cursor-pointer transition">
+                <input type="checkbox" ${step.done ? 'checked' : ''} onchange="toggleExamStep('${exam.id}', '${step.id}')" class="w-4 h-4 rounded accent-[#71897E]" />
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-paper border border-sand text-sage-700 shrink-0">${escapeHtml(step.dayLabel)}</span>
+                <span class="text-xs sm:text-sm ${step.done ? 'line-through text-muted' : 'text-ink'}">${escapeHtml(step.topic)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function toggleExamStep(examId, stepId) {
+      const exam = state.exams.find(e => e.id === examId);
+      if (!exam) return;
+      const step = exam.schedule.find(s => s.id === stepId);
+      if (step) {
+        step.done = !step.done;
+        saveState();
+        renderPlanner();
+      }
+    }
+
+    function deleteExam(examId) {
+      state.exams = state.exams.filter(e => e.id !== examId);
+      saveState();
+      renderPlanner();
+      showToast('exam removed');
+    }
+
+    // =========================================================
+    // FOCUSTOWN POMODORO TIMER & WEB AUDIO AMBIENT MIXER
+    // =========================================================
+    let timerTotalSeconds = 25 * 60;
+    let timerRemainingSeconds = 25 * 60;
+    let timerInterval = null;
+    let isTimerRunning = false;
+    let currentTimerLabel = 'focus session';
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const formatted = formatSeconds(timerRemainingSeconds);
+      document.getElementById('focus-timer-display').textContent = formatted;
+      document.getElementById('dash-timer-display').textContent = formatted;
+      document.getElementById('sidebar-timer-badge').textContent = formatted;
+      document.getElementById('mobile-mini-timer').textContent = formatted;
+
+      document.getElementById('focus-mode-label').textContent = currentTimerLabel;
+      document.getElementById('dash-timer-mode').textContent = currentTimerLabel;
+      document.getElementById('focus-status-text').textContent = isTimerRunning ? 'focusing...' : 'paused';
+      document.getElementById('dash-timer-sub').textContent = isTimerRunning ? 'session in progress' : 'ready when you are';
+
+      const circumference = 326.72;
+      const fraction = timerRemainingSeconds / timerTotalSeconds;
+      const offset = circumference * (1 - fraction);
+      document.getElementById('timer-progress-ring').style.strokeDashoffset = offset;
+
+      const mainBtn = document.getElementById('focus-main-btn');
+      const dashBtn = document.getElementById('dash-timer-btn');
+      if (isTimerRunning) {
+        mainBtn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i> pause`;
+        dashBtn.innerHTML = `<i data-lucide="pause" class="w-5 h-5"></i>`;
+      } else {
+        mainBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> start timer`;
+        dashBtn.innerHTML = `<i data-lucide="play" class="w-5 h-5"></i>`;
+      }
+      lucide.createIcons();
+    }
+
+    function toggleTimer() {
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+      } else {
+        isTimerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerRemainingSeconds > 0) {
+            timerRemainingSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            playCompletionChime();
+            showToast('session complete! take a breather.');
+            timerRemainingSeconds = timerTotalSeconds;
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      timerRemainingSeconds = timerTotalSeconds;
+      updateTimerUI();
+    }
+
+    function setTimerPreset(minutes, label) {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      timerTotalSeconds = minutes * 60;
+      timerRemainingSeconds = minutes * 60;
+      currentTimerLabel = label.toLowerCase();
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        if (btn.textContent.includes(minutes)) {
+          btn.className = 'preset-btn px-4 py-1.5 rounded-xl text-xs font-semibold bg-paper text-ink shadow-card';
+        } else {
+          btn.className = 'preset-btn px-4 py-1.5 rounded-xl text-xs font-medium text-muted hover:text-ink';
+        }
+      });
+      updateTimerUI();
+    }
+
+    let audioCtx = null;
+    const soundNodes = { rain: null, brown: null, hum: null };
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playCompletionChime() {
+      try {
+        initAudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.5);
+      } catch (e) {}
+    }
+
+    function createNoiseBuffer(type) {
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = buffer.getChannelData(0);
+      let lastOut = 0.0;
+
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (type === 'brown') {
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.5;
+        } else {
+          output[i] = white * 0.4;
+        }
+      }
+      return buffer;
+    }
+
+    function setAmbientVolume(channel, value) {
+      const vol = parseInt(value, 10) / 100;
+      document.getElementById(`vol-${channel}-label`).textContent = `${value}%`;
+
+      if (vol === 0) {
+        if (soundNodes[channel]) {
+          soundNodes[channel].gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        }
+        return;
+      }
+
+      initAudioContext();
+
+      if (!soundNodes[channel]) {
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0;
+
+        if (channel === 'rain') {
+          const src = audioCtx.createBufferSource();
+          src.buffer = createNoiseBuffer('white');
+          src.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 950;
+          filter.Q.value = 0.7;
+
+          src.connect(filter);
+          filter.connect(gainNode);
+          src.start();
+          soundNodes.rain = { src, gain: gainNode };
+        } else if (channel === 'brown') {
+          const src = audioCtx.createBufferSource();
+          src.buffer = createNoiseBuffer('brown');
+          src.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 320;
+
+          src.connect(filter);
+          filter.connect(gainNode);
+          src.start();
+          soundNodes.brown = { src, gain: gainNode };
+        } else if (channel === 'hum') {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = 136.1;
+          osc.connect(gainNode);
+          osc.start();
+          soundNodes.hum = { src: osc, gain: gainNode };
+        }
+
+        gainNode.connect(audioCtx.destination);
+      }
+
+      const maxGain = channel === 'hum' ? 0.08 : 0.25;
+      soundNodes[channel].gain.gain.setTargetAtTime(vol * maxGain, audioCtx.currentTime, 0.08);
+    }
+
+    function stopAllSounds() {
+      ['rain', 'brown', 'hum'].forEach(ch => {
+        document.getElementById(`slider-${ch}`).value = 0;
+        setAmbientVolume(ch, 0);
+      });
+      showToast('ambient mixer muted');
+    }
+
+    // =========================================================
+    // UTILITIES & INITIALIZATION
+    // =========================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const recallVisible = !document.getElementById('tab-recall').classList.contains('hidden');
+      const modalClosed = document.getElementById('paste-modal').classList.contains('hidden');
+      const authClosed = document.getElementById('auth-portal').classList.contains('hidden');
+      const activeTag = document.activeElement.tagName;
+
+      if (authClosed && recallVisible && modalClosed && recallMode === 'cards' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.code === 'ArrowRight') {
+          nextCard();
+        } else if (e.code === 'ArrowLeft') {
+          prevCard();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 15000);
+      renderSavedProfiles();
+
+      // Check if a user session is already active
+      try {
+        const savedActive = localStorage.getItem(ACTIVE_USER_KEY);
+        if (savedActive) {
+          loadUserWorkspace(JSON.parse(savedActive));
+        }
+      } catch (e) {}
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
